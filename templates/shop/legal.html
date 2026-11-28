@@ -1,0 +1,31 @@
+{% extends "shop/base.html" %}
+{% load static %}
+{% block title %}
+    {{ legal.title }} | Aarohi Boutique
+{% endblock %}
+{% block css %}
+    <link rel="stylesheet" href="{% static 'css/privacy.css' %}">
+{% endblock %}
+{% block content %}
+    <section class="container section narrow">
+        <span class="eyebrow">
+            AAROHI BOUTIQUE
+        </span>
+        <h1>
+            {{ legal.title }}
+        </h1>
+        <p class="muted">Last updated {{ legal.updated_at|date:"F Y" }}</p>
+        <article class="panel prose">
+            {% for section in legal.sections.all %}
+                <h2>
+                    {{ section.heading }}
+                </h2>
+                {% for p in section.paragraphs %}
+                    <p>
+                        {{ p }}
+                    </p>
+                {% endfor %}
+            {% endfor %}
+        </article>
+    </section>
+{% endblock %}

@@ -138,6 +138,42 @@ class Banner(models.Model):
     active = models.BooleanField(default=True)
 
 
+class LegalPage(models.Model):
+    """Privacy policy / Terms text, edited in the admin and shown on the website and mobile app."""
+
+    PRIVACY = "privacy"
+    TERMS = "terms"
+    SLUG_CHOICES = [(PRIVACY, "Privacy policy"), (TERMS, "Terms & conditions")]
+
+    slug = models.SlugField(max_length=20, unique=True, choices=SLUG_CHOICES)
+    title = models.CharField(max_length=120)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["slug"]
+        verbose_name = "Legal page"
+
+    def __str__(self):
+        return self.title
+
+
+class LegalSection(models.Model):
+    page = models.ForeignKey(LegalPage, on_delete=models.CASCADE, related_name="sections")
+    heading = models.CharField(max_length=150)
+    body = models.TextField(help_text="Leave a blank line between paragraphs.")
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.heading
+
+    @property
+    def paragraphs(self):
+        return [p.strip() for p in self.body.replace("\r\n", "\n").split("\n\n") if p.strip()]
+
+
 class Address(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     name = models.CharField(max_length=120)

@@ -646,6 +646,12 @@ def information(request, page="about"):
         from django.http import Http404
 
         raise Http404
+    if page in ("privacy", "terms"):
+        from .models import LegalPage
+
+        legal = LegalPage.objects.filter(slug=page).prefetch_related("sections").first()
+        if legal:
+            return render(request, "shop/legal.html", {"legal": legal})
     return render(request, "shop/" + page + ".html")
 
 

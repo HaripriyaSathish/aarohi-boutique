@@ -30,6 +30,7 @@ from shop.models import (
     Address,
     Banner,
     Category,
+    LegalPage,
     Order,
     OrderItem,
     Product,
@@ -710,3 +711,17 @@ def wishlist_toggle(request, pk):
 @permission_classes([AllowAny])
 def health(request):
     return Response({"ok": True, "time": timezone.now()})
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def legal_page(request, slug):
+    page = get_object_or_404(LegalPage.objects.prefetch_related("sections"), slug=slug)
+    return Response(
+        {
+            "slug": page.slug,
+            "title": page.title,
+            "updated": page.updated_at.strftime("%B %Y"),
+            "sections": [{"heading": s.heading, "body": s.paragraphs} for s in page.sections.all()],
+        }
+    )

@@ -10,6 +10,8 @@ from .models import (
     Category,
     Coupon,
     Enquiry,
+    LegalPage,
+    LegalSection,
     Order,
     OrderEvent,
     OrderItem,
@@ -332,6 +334,25 @@ class ReturnAdmin(admin.ModelAdmin):
 class SettingsAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return not StoreSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+class LegalSectionInline(admin.StackedInline):
+    model = LegalSection
+    extra = 0
+    fields = ("order", "heading", "body")
+
+
+@admin.register(LegalPage)
+class LegalPageAdmin(admin.ModelAdmin):
+    list_display = ("title", "slug", "updated_at")
+    inlines = [LegalSectionInline]
+
+    def get_readonly_fields(self, request, obj=None):
+        # The website and app look pages up by slug, so it is fixed once created.
+        return ("slug", "updated_at") if obj else ("updated_at",)
 
     def has_delete_permission(self, request, obj=None):
         return False

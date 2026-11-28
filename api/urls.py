@@ -17,6 +17,7 @@ urlpatterns = [
     path("products/<int:pk>/review/", views.product_review, name="product_review"),
     path("delivery-check/", views.delivery_check, name="delivery_check"),
     path("contact/", views.contact, name="contact"),
+    path("legal/<slug:slug>/", views.legal_page, name="legal_page"),
     # Auth
     path("auth/register/", views.register, name="register"),
     path("auth/login/", views.login, name="login"),
